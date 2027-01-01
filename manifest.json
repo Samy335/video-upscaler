@@ -1,0 +1,108 @@
+{
+  "manifest_version": 3,
+  "minimum_chrome_version": "113",
+  "name": "Video Upscaler",
+  "version": "1.0.0",
+  "description": "Real-time WebGPU video upscaling, filtering, and optional frame interpolation for readable HTML5 video.",
+  "permissions": [
+    "activeTab",
+    "storage"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Video Upscaler",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "src/content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/core/fsrcnnx-main.js",
+        "src/core/fsrcnnx-neural-frame-bridge.js",
+        "src/core/fsrcnnx-model-bundle.js",
+        "src/core/fsrcnnx-model-catalog.js",
+        "src/core/fsrcnnx-performance.js",
+        "src/core/fsrcnnx-runtime.js",
+        "src/core/fsrcnnx-settings-store.js",
+        "src/core/fsrcnnx-nerd-stats.js",
+        "src/core/fsrcnnx-themes.js",
+        "src/core/fsrcnnx-color-support.js",
+        "src/core/fsrcnnx-color.js",
+        "model/*.wgsl",
+        "model/*.json",
+        "src/core/fsrcnnx-ssimds.js",
+        "src/core/fsrcnnx-ssimds-runtime.js",
+        "src/core/fsrcnnx-video-controller.js",
+        "src/core/fsrcnnx-sharpen.js",
+        "src/core/fsrcnnx-artcnn-runtime.js",
+        "src/core/fsrcnnx-fast-scale.js",
+        "src/core/fsrcnnx-images.js",
+        "src/core/fsrcnnx-interpolate.js",
+        "src/core/fsrcnnx-rife.js",
+        "vendor/ort/ort.webgpu.min.mjs",
+        "vendor/ort/ort-wasm-simd.asyncify.mjs",
+        "vendor/ort/ort-wasm-simd.asyncify.wasm",
+        "model/*.onnx",
+        "src/core/fsrcnnx-grab.js",
+        "src/core/fsrcnnx-rife-gpu.js",
+        "src/core/fsrcnnx-neural.js",
+        "model/neural/*"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    },
+    {
+      "resources": [
+        "src/frame/neural-frame.html",
+        "src/frame/neural-frame-runtime.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ],
+      "use_dynamic_url": true
+    }
+  ],
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "commands": {
+    "toggle-upscale": {
+      "suggested_key": {
+        "default": "Alt+Shift+U"
+      },
+      "description": "Toggle upscaling on the current site"
+    },
+    "toggle-nerd-stats": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Toggle the NERD STATS overlay on the current site"
+    }
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}

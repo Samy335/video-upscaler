@@ -1,0 +1,1431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Upscaler — Popup UI Concepts</title>
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-font-smoothing: antialiased; }
+  body {
+    margin: 0;
+    background: #e8eaef;
+    color: #131722;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .board-head {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 44px 32px 18px;
+  }
+  .bh-kicker {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #6b7280;
+    margin-bottom: 10px;
+  }
+  .board-head h1 {
+    margin: 0 0 10px;
+    font-size: 38px;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    font-weight: 800;
+  }
+  .board-head p {
+    max-width: 780px;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #4b5563;
+  }
+  .bh-note {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 16px;
+    padding: 7px 11px;
+    border-radius: 999px;
+    background: #dfe3ea;
+    color: #374151;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .board {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 12px 32px 90px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+    gap: 28px;
+    align-items: start;
+  }
+  .concept {
+    background: #fff;
+    border-radius: 22px;
+    padding: 18px 18px 22px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 20px 44px -28px rgba(15, 23, 42, .38);
+    min-width: 0;
+  }
+  .concept-meta {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+  .concept-meta .num {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: #131722;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .02em;
+  }
+  .concept-meta h2 {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    font-weight: 750;
+  }
+  .concept-meta p {
+    margin: 3px 0 0;
+    color: #6b7280;
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+  .swatches {
+    margin-left: auto;
+    flex: none;
+    display: flex;
+    gap: 4px;
+    padding-top: 4px;
+  }
+  .swatches i {
+    display: block;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgba(15, 23, 42, .14);
+  }
+  .mock {
+    width: 390px;
+    max-width: 100%;
+    margin: 0 auto;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, .10), 0 26px 50px -28px rgba(15, 23, 42, .55);
+    background: #fff;
+  }
+  .popup {
+    width: 390px;
+    max-width: 100%;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+  .popup * { box-sizing: border-box; }
+  .i { width: 14px; height: 14px; flex: none; display: block; }
+  kbd {
+    font: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid currentColor;
+    opacity: .75;
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12L13 2z" fill="currentColor"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4L12 2z" fill="currentColor"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.6-2.8L10 9.2z" fill="currentColor"/></symbol>
+    <symbol id="i-motion" viewBox="0 0 24 24"><path d="M3 12h5l2-6 4 12 2-6h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-wand" viewBox="0 0 24 24"><path d="M15 4l5 5M4 20L16 8M6 3v4M4 5h4M17 15v4M15 17h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<header class="board-head">
+  <div class="bh-kicker">Video Upscaler · UI/UX exploration</div>
+  <h1>Popup redesign — 10 directions</h1>
+  <p>Ten high-fidelity concepts for the extension popup, using the same feature set with different palettes, hierarchy, and layouts. All ten became the selectable themes in Video Upscaler 1.0.0.</p>
+  <div class="bh-note">Static concept mockups · 390 px Chrome popup width · sample state: 1080p → 4K, FSRCNNX active · Mockup branding predates the Video Upscaler 1.0 rename</div>
+</header>
+
+<main class="board">
+<!-- ============ A · MIDNIGHT NEON ============ -->
+<style>
+  .d-a .popup {
+    background:
+      radial-gradient(360px 180px at 100% -10%, rgba(34, 211, 238, .16), transparent 70%),
+      radial-gradient(280px 160px at -10% 110%, rgba(163, 230, 53, .08), transparent 70%),
+      #070b14;
+    color: #e6edf7;
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+    padding: 14px 14px 11px;
+    font-size: 12px;
+  }
+  .d-a .top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .d-a .logo {
+    width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
+    background: linear-gradient(135deg, #22d3ee, #a3e635); color: #04111a;
+    box-shadow: 0 0 22px rgba(34, 211, 238, .35);
+  }
+  .d-a .logo .i { width: 17px; height: 17px; }
+  .d-a .name { font-size: 15px; font-weight: 800; letter-spacing: .02em; }
+  .d-a .sub { font-size: 9.5px; color: #7f91ad; margin-top: 1px; }
+  .d-a .pill {
+    margin-left: auto; font-size: 9px; font-weight: 800; letter-spacing: .08em;
+    padding: 4px 8px; border-radius: 999px; color: #a3e635;
+    background: rgba(163, 230, 53, .10); border: 1px solid rgba(163, 230, 53, .35);
+  }
+  .d-a .seg {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+    padding: 4px; border-radius: 11px; background: #0d1526; border: 1px solid #1b2a44; margin-bottom: 10px;
+  }
+  .d-a .seg span { text-align: center; padding: 7px 4px; border-radius: 8px; font-size: 11px; font-weight: 650; color: #90a1bc; }
+  .d-a .seg .on { background: linear-gradient(135deg, #22d3ee, #a3e635); color: #04111a; font-weight: 800; box-shadow: 0 4px 16px -6px rgba(34, 211, 238, .6); }
+  .d-a .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+  .d-a .stat { background: #0c1424; border: 1px solid #182740; border-radius: 9px; padding: 6px 9px; }
+  .d-a .stat small { display: block; font-size: 8px; text-transform: uppercase; letter-spacing: .1em; color: #70829d; font-weight: 700; }
+  .d-a .stat b { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 650; color: #e6edf7; }
+  .d-a .stat b.ok { color: #a3e635; }
+  .d-a .res {
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    font: 10px/1 ui-monospace, Consolas, monospace; color: #8ea2c0;
+    margin-bottom: 11px; padding: 7px 8px; border-radius: 8px; background: rgba(13, 21, 38, .7);
+    border: 1px dashed #1d2f4c;
+  }
+  .d-a .res b { color: #22d3ee; font-weight: 700; }
+  .d-a .res em { color: #7f91ad; font-style: normal; }
+  .d-a .card { background: #0c1424; border: 1px solid #1a2a45; border-radius: 12px; padding: 10px 11px; margin-bottom: 9px; }
+  .d-a .card h3 {
+    display: flex; align-items: center; gap: 6px; margin: 0 0 9px;
+    font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: #22d3ee;
+  }
+  .d-a .card h3 .i { width: 12px; height: 12px; }
+  .d-a .field { display: block; margin-bottom: 8px; }
+  .d-a .field > span { display: block; font-size: 8.5px; text-transform: uppercase; letter-spacing: .09em; color: #7d8faa; font-weight: 700; margin-bottom: 4px; }
+  .d-a .sel {
+    display: flex; align-items: center; justify-content: space-between; height: 30px; padding: 0 8px 0 10px;
+    background: #0a1120; border: 1px solid #1e3050; border-radius: 8px; font-size: 11.5px; color: #d8e3f3;
+  }
+  .d-a .sel .i { width: 13px; height: 13px; color: #6d83a4; }
+  .d-a .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; }
+  .d-a .row b { display: block; font-size: 11.5px; font-weight: 650; color: #e6edf7; }
+  .d-a .row small { display: block; font-size: 9.5px; color: #7b8ca8; margin-top: 1px; }
+  .d-a .tog { flex: none; width: 30px; height: 17px; border-radius: 999px; background: #1b2a44; position: relative; }
+  .d-a .tog::after { content: ""; position: absolute; top: 2.5px; left: 2.5px; width: 12px; height: 12px; border-radius: 50%; background: #7f91ad; }
+  .d-a .tog.on { background: linear-gradient(90deg, #22d3ee, #a3e635); box-shadow: 0 0 12px -2px rgba(34, 211, 238, .55); }
+  .d-a .tog.on::after { left: auto; right: 2.5px; background: #04111a; }
+  .d-a .range { display: flex; align-items: center; gap: 9px; padding: 1px 0 3px; }
+  .d-a .track { flex: 1; height: 4px; border-radius: 999px; background: #1b2a44; position: relative; }
+  .d-a .track i { position: absolute; inset: 0 auto 0 0; width: 60%; border-radius: 999px; background: linear-gradient(90deg, #22d3ee, #a3e635); }
+  .d-a .track::after { content: ""; position: absolute; left: 60%; top: 50%; width: 10px; height: 10px; border-radius: 50%; background: #eafff0; transform: translate(-50%, -50%); box-shadow: 0 0 0 3px rgba(34, 211, 238, .25); }
+  .d-a .val { width: 24px; text-align: right; font: 10px ui-monospace, Consolas, monospace; color: #a3e635; }
+  .d-a .adv {
+    display: flex; align-items: center; justify-content: space-between; padding: 9px 11px;
+    background: #0c1424; border: 1px solid #1a2a45; border-radius: 10px; font-size: 11px; font-weight: 650; color: #c4d2e6;
+  }
+  .d-a .adv .i { width: 13px; height: 13px; color: #7d8faa; }
+  .d-a .foot { display: flex; justify-content: space-between; margin-top: 10px; font-size: 8.5px; color: #6d7f9a; }
+  .d-a .foot kbd { border-color: #2b3d5c; background: #0d1627; color: #a9bbd5; }
+</style>
+<article class="concept" id="concept-a">
+  <div class="concept-meta">
+    <div class="num">A</div>
+    <div>
+      <h2>Midnight Neon</h2>
+      <p>Dark performance cockpit. Gradient cyan→lime accent, 2×2 telemetry tiles, segmented mode bar.</p>
+    </div>
+    <div class="swatches">
+      <i style="background:#070b14"></i><i style="background:#0c1424"></i><i style="background:#22d3ee"></i><i style="background:#a3e635"></i>
+    </div>
+  </div>
+  <div class="mock d-a">
+    <div class="popup">
+      <div class="top">
+        <span class="logo"><svg class="i"><use href="#i-bolt"/></svg></span>
+        <div>
+          <div class="name">FSRCNNX</div>
+          <div class="sub">WebGPU Video Upscaler</div>
+        </div>
+        <span class="pill">● ACTIVE</span>
+      </div>
+
+      <div class="seg">
+        <span>Off</span><span>Passthrough</span><span class="on">Upscale</span>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><small>WebGPU</small><b class="ok">Ready</b></div>
+        <div class="stat"><small>Video</small><b>1920×1080</b></div>
+        <div class="stat"><small>Engine</small><b>FSRCNNX standard</b></div>
+        <div class="stat"><small>Frames</small><b>12,480</b></div>
+      </div>
+      <div class="res"><b>1920×1080</b> → <b>3840×2160</b> <em>· 60 → 120 fps</em></div>
+
+      <div class="card">
+        <h3><svg class="i"><use href="#i-spark"/></svg> Pipeline</h3>
+        <label class="field"><span>Engine</span><div class="sel">FSRCNNX standard <svg class="i"><use href="#i-chev"/></svg></div></label>
+        <label class="field" style="margin-bottom:2px"><span>When to upscale</span><div class="sel">Source below display <svg class="i"><use href="#i-chev"/></svg></div></label>
+        <div class="row">
+          <div><b>SSimDownscaler</b><small>Sharp downscale to display</small></div>
+          <span class="tog on"></span>
+        </div>
+        <div class="row" style="padding-bottom:2px">
+          <div><b>Adaptive sharpen</b><small>Strength 1.2</small></div>
+          <span class="tog on"></span>
+        </div>
+        <div class="range"><span class="track"><i></i></span><span class="val">1.2</span></div>
+      </div>
+
+      <div class="card">
+        <h3><svg class="i"><use href="#i-motion"/></svg> Motion</h3>
+        <div class="row" style="padding:0">
+          <div><b>Frame interpolation</b><small>RIFE 4.26 · 60 → 120 fps</small></div>
+          <span class="tog"></span>
+        </div>
+      </div>
+
+      <div class="adv">Advanced &amp; site options <svg class="i"><use href="#i-chev"/></svg></div>
+      <div class="foot"><span><kbd>Alt+Shift+U</kbd> upscale</span><span><kbd>Alt+Shift+S</kbd> stats</span></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============ B · PAPER & INK ============ -->
+<style>
+  .d-b .popup {
+    background:
+      repeating-linear-gradient(0deg, rgba(120, 100, 70, .025) 0 1px, transparent 1px 3px),
+      #f4eee3;
+    color: #201b15;
+    font-family: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    padding: 15px 17px 12px;
+    font-size: 12px;
+  }
+  .d-b .mast { display: flex; justify-content: space-between; align-items: baseline; font-size: 8.5px; letter-spacing: .2em; text-transform: uppercase; color: #8a7d6a; font-weight: 700; }
+  .d-b .mast b { color: #b23a26; }
+  .d-b h1 { margin: 6px 0 2px; font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: 27px; letter-spacing: -0.02em; line-height: 1.05; }
+  .d-b .tagline { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-family: Georgia, serif; font-style: italic; font-size: 11.5px; color: #756957; }
+  .d-b .stamp {
+    margin-left: auto; transform: rotate(-3deg); border: 1.5px solid #b23a26; color: #b23a26;
+    padding: 2px 7px; font: 800 8.5px/1 "Segoe UI", sans-serif; letter-spacing: .14em; border-radius: 2px;
+    font-style: normal;
+  }
+  .d-b .rule { border: 0; border-top: 3px double #b9ad9a; margin: 0 0 8px; }
+  .d-b .ledger { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; margin-bottom: 7px; }
+  .d-b .ledger div { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #d8cebf; padding: 4px 0; }
+  .d-b .ledger small { font-size: 8px; letter-spacing: .11em; text-transform: uppercase; color: #897d6b; font-weight: 700; }
+  .d-b .ledger b { font-size: 10.5px; font-weight: 650; }
+  .d-b .ledger b.ok { color: #2c6b4a; }
+  .d-b .res { font-family: Georgia, serif; font-style: italic; font-size: 11.5px; color: #554b3d; margin: 0 0 11px; }
+  .d-b .res b { color: #201b15; font-style: normal; font-weight: 700; }
+  .d-b .modes { display: flex; gap: 18px; border-top: 1px solid #201b15; border-bottom: 1px solid #201b15; padding: 7px 2px; margin-bottom: 13px; }
+  .d-b .modes span { font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: #8a7d6a; font-weight: 600; padding-bottom: 2px; }
+  .d-b .modes .on { color: #b23a26; font-weight: 800; border-bottom: 2px solid #b23a26; }
+  .d-b .sec { margin-bottom: 11px; }
+  .d-b .sec h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 5px; font-size: 8.5px; letter-spacing: .15em; text-transform: uppercase; color: #b23a26; font-weight: 800; }
+  .d-b .sec h3::after { content: ""; flex: 1; height: 1px; background: #d3c8b7; }
+  .d-b .sec h3 em { font-family: Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: 0; text-transform: none; color: #8a7d6a; font-size: 11px; }
+  .d-b .opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 5.5px 0; }
+  .d-b .opt + .opt { border-top: 1px solid #e2d9cb; }
+  .d-b .opt b { font-size: 11px; font-weight: 650; }
+  .d-b .opt small { display: block; font-family: Georgia, serif; font-style: italic; font-size: 10px; color: #857966; margin-top: 1px; }
+  .d-b .choice { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; color: #3f372c; border-bottom: 1px dotted #8a7d6a; padding: 1px 0; white-space: nowrap; }
+  .d-b .choice .i { width: 11px; height: 11px; color: #8a7d6a; }
+  .d-b .sw { flex: none; width: 28px; height: 15px; border: 1px solid #201b15; border-radius: 999px; position: relative; background: transparent; }
+  .d-b .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 9px; height: 9px; border-radius: 50%; border: 1px solid #201b15; }
+  .d-b .sw.on { background: #201b15; }
+  .d-b .sw.on::after { left: auto; right: 2px; background: #f4eee3; border-color: #f4eee3; }
+  .d-b .slider { display: flex; align-items: center; gap: 8px; padding: 2px 0 4px; }
+  .d-b .slider .line { flex: 1; height: 1px; background: #b9ad9a; position: relative; }
+  .d-b .slider .line i { position: absolute; left: 0; top: -1px; height: 3px; width: 58%; background: #b23a26; }
+  .d-b .slider .line::after { content: ""; position: absolute; left: 58%; top: 50%; width: 9px; height: 9px; border-radius: 50%; background: #b23a26; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px #f4eee3; }
+  .d-b .slider output { font-family: Georgia, serif; font-style: italic; font-size: 11px; color: #554b3d; }
+  .d-b .more { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #201b15; border-bottom: 1px solid #201b15; padding: 7px 2px; margin-top: 4px; font-family: Georgia, serif; font-style: italic; font-size: 11.5px; }
+  .d-b .more span:last-child { font-family: "Segoe UI", sans-serif; font-style: normal; font-weight: 600; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #b23a26; }
+  .d-b .foot { display: flex; justify-content: space-between; margin-top: 9px; font-size: 9px; color: #897d6b; }
+  .d-b .foot kbd { border-color: #c4b8a6; background: #eee6d8; color: #554b3d; }
+</style>
+<article class="concept" id="concept-b">
+  <div class="concept-meta">
+    <div class="num">B</div>
+    <div>
+      <h2>Paper &amp; Ink</h2>
+      <p>Light editorial layout. Serif masthead, ledger-style status, typographic numbered sections, ink-line controls.</p>
+    </div>
+    <div class="swatches">
+      <i style="background:#f4eee3"></i><i style="background:#201b15"></i><i style="background:#b23a26"></i><i style="background:#d8cebf"></i>
+    </div>
+  </div>
+  <div class="mock d-b">
+    <div class="popup">
+      <div class="mast"><span><b>FSRCNNX</b> / Video Enhancement</span><span>Vol. 0.49</span></div>
+      <h1>Video Upscaler</h1>
+      <p class="tagline">Real-time WebGPU enhancement <span class="stamp">Active</span></p>
+      <hr class="rule">
+
+      <div class="ledger">
+        <div><small>WebGPU</small><b class="ok">Ready</b></div>
+        <div><small>Video</small><b>1920×1080</b></div>
+        <div><small>Engine</small><b>FSRCNNX std</b></div>
+        <div><small>Frames</small><b>12,480</b></div>
+      </div>
+      <p class="res"><b>1920×1080</b> → <b>3840×2160</b> &nbsp;·&nbsp; 60 → 120 fps</p>
+
+      <div class="modes"><span>Off</span><span>Passthrough</span><span class="on">Upscale</span></div>
+
+      <div class="sec">
+        <h3>01 — Pipeline <em>the look</em></h3>
+        <div class="opt">
+          <div><b>Engine</b></div>
+          <span class="choice">FSRCNNX standard <svg class="i"><use href="#i-chev"/></svg></span>
+        </div>
+        <div class="opt">
+          <div><b>When to upscale</b><small>Source below display</small></div>
+          <span class="choice">Recommended <svg class="i"><use href="#i-chev"/></svg></span>
+        </div>
+        <div class="opt">
+          <div><b>SSimDownscaler</b><small>Sharp downscale when overshooting</small></div>
+          <span class="sw on"></span>
+        </div>
+        <div class="opt" style="border-top:0; padding-bottom:1px">
+          <div><b>Adaptive sharpen</b></div>
+          <span class="sw on"></span>
+        </div>
+        <div class="slider"><span class="line"><i></i></span><output>1.2</output></div>
+      </div>
+
+      <div class="sec">
+        <h3>02 — Motion <em>frame rate</em></h3>
+        <div class="opt">
+          <div><b>Frame interpolation</b><small>RIFE 4.26 · blend available</small></div>
+          <span class="sw"></span>
+        </div>
+      </div>
+
+      <div class="more"><span>Advanced &amp; site-specific options</span><span>Open +</span></div>
+      <div class="foot"><span><kbd>Alt+Shift+U</kbd> upscale</span><span><kbd>Alt+Shift+S</kbd> stats overlay</span></div>
+    </div>
+  </div>
+</article>
+<!-- ============ C · SOFT LAVENDER ============ -->
+<style>
+  .d-c .popup {
+    background:
+      radial-gradient(300px 180px at 100% 0%, rgba(236, 72, 153, .12), transparent 70%),
+      linear-gradient(160deg, #f2efff 0%, #fbf1fa 55%, #f3f7ff 100%);
+    color: #2b2350;
+    font-family: ui-rounded, "SF Pro Rounded", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    padding: 15px 14px 13px;
+    font-size: 12px;
+  }
+  .d-c .top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .d-c .logo {
+    width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; color: #fff;
+    background: linear-gradient(135deg, #7c5cff, #ec4899); box-shadow: 0 8px 18px -6px rgba(124, 92, 255, .55);
+  }
+  .d-c .logo .i { width: 18px; height: 18px; }
+  .d-c .name { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+  .d-c .sub { font-size: 10px; color: #7b739c; margin-top: 1px; }
+  .d-c .on-pill {
+    margin-left: auto; padding: 5px 10px; border-radius: 999px; font-size: 10px; font-weight: 800;
+    color: #0f7a5a; background: #e2fbf1; box-shadow: inset 0 0 0 1px #b9f0da;
+  }
+  .d-c .mode-card { background: rgba(255,255,255,.86); border-radius: 16px; padding: 4px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; box-shadow: 0 8px 24px -18px rgba(80, 50, 160, .5), inset 0 0 0 1px #ece7fb; margin-bottom: 10px; }
+  .d-c .mode-card span { text-align: center; padding: 8px 4px; border-radius: 12px; font-size: 11px; font-weight: 700; color: #8b83aa; }
+  .d-c .mode-card .on { background: linear-gradient(135deg, #7c5cff, #ec4899); color: #fff; box-shadow: 0 6px 14px -6px rgba(124, 92, 255, .8); }
+  .d-c .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 8px; }
+  .d-c .tile { border-radius: 14px; padding: 8px 10px; }
+  .d-c .tile small { display: block; font-size: 8.5px; font-weight: 700; color: #7b739c; letter-spacing: .02em; }
+  .d-c .tile b { display: block; margin-top: 1px; font-size: 12.5px; font-weight: 800; color: #2b2350; }
+  .d-c .t1 { background: #e9fbf3; } .d-c .t1 b { color: #0b7a58; }
+  .d-c .t2 { background: #efeaff; } .d-c .t3 { background: #fdeaf4; } .d-c .t4 { background: #eaf4ff; }
+  .d-c .res {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(255,255,255,.72); border-radius: 999px; padding: 6px 10px;
+    font-size: 10.5px; font-weight: 700; color: #5a5085; margin-bottom: 10px;
+    box-shadow: inset 0 0 0 1px #ebe4fb;
+  }
+  .d-c .res b { color: #7c5cff; }
+  .d-c .card { background: rgba(255,255,255,.9); border-radius: 18px; padding: 11px 12px; margin-bottom: 8px; box-shadow: 0 10px 26px -22px rgba(60, 35, 130, .55), inset 0 0 0 1px #efebfb; }
+  .d-c .card h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 10px; font-weight: 800; color: #6d58d8; letter-spacing: .04em; text-transform: uppercase; }
+  .d-c .card h3 .i { width: 13px; height: 13px; }
+  .d-c .field { display: block; margin-bottom: 7px; }
+  .d-c .field > span { display: block; font-size: 9.5px; font-weight: 700; color: #8b83aa; margin-bottom: 4px; }
+  .d-c .sel { display: flex; align-items: center; justify-content: space-between; height: 32px; padding: 0 9px 0 11px; background: #f5f2ff; border-radius: 11px; font-size: 11.5px; font-weight: 650; color: #39306a; box-shadow: inset 0 0 0 1px #e7e0fb; }
+  .d-c .sel .i { width: 12px; height: 12px; color: #9a8fc0; }
+  .d-c .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; }
+  .d-c .row + .row { border-top: 1px solid #f1edfb; }
+  .d-c .row b { display: block; font-size: 11.5px; font-weight: 750; }
+  .d-c .row small { display: block; font-size: 9.5px; color: #8a82a8; margin-top: 1px; }
+  .d-c .sw { flex: none; width: 36px; height: 21px; border-radius: 999px; background: #e4def5; position: relative; transition: none; }
+  .d-c .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 15px; height: 15px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(50, 30, 110, .25); }
+  .d-c .sw.on { background: linear-gradient(90deg, #7c5cff, #ec4899); }
+  .d-c .sw.on::after { left: auto; right: 3px; }
+  .d-c .range { display: flex; align-items: center; gap: 9px; padding: 2px 0 3px; }
+  .d-c .track { flex: 1; height: 6px; border-radius: 999px; background: #ece7fb; position: relative; }
+  .d-c .track i { position: absolute; inset: 0 auto 0 0; width: 60%; border-radius: 999px; background: linear-gradient(90deg, #7c5cff, #ec4899); }
+  .d-c .track::after { content: ""; position: absolute; left: 60%; top: 50%; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid #7c5cff; transform: translate(-50%, -50%); box-shadow: 0 2px 6px rgba(90, 60, 200, .3); }
+  .d-c .val { font-size: 10.5px; font-weight: 800; color: #7c5cff; width: 24px; text-align: right; }
+  .d-c .interp-note { margin-left: 46px; margin-top: -2px; display: inline-block; font-size: 9px; font-weight: 700; color: #a34d86; background: #fdeaf4; border-radius: 999px; padding: 2px 7px; }
+  .d-c .adv { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.65); box-shadow: inset 0 0 0 1.5px #dcd3fb; font-size: 11px; font-weight: 750; color: #6d58d8; margin-top: 2px; }
+  .d-c .adv .i { width: 13px; height: 13px; }
+  .d-c .foot { display: flex; justify-content: space-between; margin-top: 9px; font-size: 8.5px; color: #9a91b8; font-weight: 600; }
+  .d-c .foot kbd { border-color: #d9d0f5; background: rgba(255,255,255,.7); color: #6d58d8; }
+</style>
+<article class="concept" id="concept-c">
+  <div class="concept-meta">
+    <div class="num">C</div>
+    <div>
+      <h2>Soft Lavender</h2>
+      <p>Light, friendly bento layout. Pastel stat tiles, pill mode switch, large rounded toggles and violet→pink accents.</p>
+    </div>
+    <div class="swatches">
+      <i style="background:#f3efff"></i><i style="background:#7c5cff"></i><i style="background:#ec4899"></i><i style="background:#e2fbf1"></i>
+    </div>
+  </div>
+  <div class="mock d-c">
+    <div class="popup">
+      <div class="top">
+        <span class="logo"><svg class="i"><use href="#i-wand"/></svg></span>
+        <div>
+          <div class="name">FSRCNNX</div>
+          <div class="sub">Real-time WebGPU upscaling</div>
+        </div>
+        <span class="on-pill">● Upscale on</span>
+      </div>
+
+      <div class="mode-card"><span>Off</span><span>Passthrough</span><span class="on">Upscale</span></div>
+
+      <div class="bento">
+        <div class="tile t1"><small>WebGPU</small><b>Ready</b></div>
+        <div class="tile t2"><small>Video</small><b>1920×1080</b></div>
+        <div class="tile t3"><small>Engine</small><b>FSRCNNX std</b></div>
+        <div class="tile t4"><small>Frames</small><b>12,480</b></div>
+      </div>
+      <div class="res"><b>1920×1080</b> → <b>3840×2160</b> · 60 → 120 fps</div>
+
+      <div class="card">
+        <h3><svg class="i"><use href="#i-spark"/></svg> Upscaler</h3>
+        <label class="field"><span>Engine</span><div class="sel">FSRCNNX standard <svg class="i"><use href="#i-chev"/></svg></div></label>
+        <label class="field"><span>When to upscale</span><div class="sel">Source below display <svg class="i"><use href="#i-chev"/></svg></div></label>
+        <div class="row">
+          <div><b>SSimDownscaler</b><small>Sharp downscale to display</small></div>
+          <span class="sw on"></span>
+        </div>
+        <div class="row">
+          <div><b>Adaptive sharpen</b><small>Strength</small></div>
+          <span class="sw on"></span>
+        </div>
+        <div class="range"><span class="track"><i></i></span><span class="val">1.2</span></div>
+      </div>
+
+      <div class="card">
+        <h3><svg class="i"><use href="#i-motion"/></svg> Motion</h3>
+        <div class="row" style="padding-top:1px">
+          <div><b>Frame interpolation</b><small>RIFE 4.26</small></div>
+          <span class="sw"></span>
+        </div>
+        <span class="interp-note">Off · 60 → 120 fps available</span>
+      </div>
+
+      <div class="adv">Advanced &amp; site-specific <svg class="i"><use href="#i-chev"/></svg></div>
+      <div class="foot"><span><kbd>Alt+Shift+U</kbd> upscale</span><span><kbd>Alt+Shift+S</kbd> stats</span></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============ D · PHOSPHOR TERMINAL ============ -->
+<style>
+  .d-d .popup {
+    background:
+      repeating-linear-gradient(0deg, rgba(74, 222, 128, .035) 0 1px, transparent 1px 3px),
+      #050a06;
+    color: #b7f7c8;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+    padding: 0 0 10px;
+    font-size: 10.5px;
+    line-height: 1.45;
+  }
+  .d-d .bar { display: flex; align-items: center; gap: 5px; padding: 7px 10px; background: #0b170e; border-bottom: 1px solid #1c4628; color: #6fa381; font-size: 9px; }
+  .d-d .bar i { width: 8px; height: 8px; border-radius: 50%; display: block; }
+  .d-d .bar span { margin-left: auto; opacity: .8; }
+  .d-d .body { padding: 11px 12px 0; }
+  .d-d .banner { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+  .d-d .banner b { color: #4ade80; font-size: 13px; letter-spacing: .04em; text-shadow: 0 0 12px rgba(74, 222, 128, .45); }
+  .d-d .banner em { font-style: normal; font-size: 9px; color: #6fa381; }
+  .d-d .prompt { color: #4ade80; margin-bottom: 7px; }
+  .d-d .prompt span { color: #fbbf24; }
+  .d-d .tbl { border-top: 1px solid #1c4628; border-bottom: 1px solid #1c4628; padding: 5px 0; margin-bottom: 9px; }
+  .d-d .tr { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+  .d-d .tr span:first-child { color: #6fa381; }
+  .d-d .tr i { flex: 1; border-bottom: 1px dotted #275a37; transform: translateY(-2px); }
+  .d-d .tr b { color: #d9ffe4; font-weight: 600; }
+  .d-d .tr b.g { color: #4ade80; }
+  .d-d .tr b.a { color: #fbbf24; }
+  .d-d .modes { display: flex; gap: 5px; margin-bottom: 10px; }
+  .d-d .modes span { flex: 1; text-align: center; padding: 6px 2px; border: 1px solid #275a37; color: #6fa381; font-size: 9.5px; }
+  .d-d .modes .on { background: #4ade80; border-color: #4ade80; color: #04110a; font-weight: 800; box-shadow: 0 0 16px -3px rgba(74, 222, 128, .55); }
+  .d-d h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 5px; font-size: 9px; font-weight: 600; color: #4ade80; letter-spacing: .08em; }
+  .d-d h3::after { content: ""; flex: 1; border-top: 1px dashed #275a37; }
+  .d-d .sec { margin-bottom: 10px; }
+  .d-d .line { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 1.5px 0; }
+  .d-d .line .k { color: #6fa381; }
+  .d-d .line .v { color: #d9ffe4; }
+  .d-d .line .v::before { content: "‹ "; color: #3f8a58; }
+  .d-d .line .v::after { content: " ›"; color: #3f8a58; }
+  .d-d .chk { display: flex; align-items: center; gap: 7px; padding: 1.5px 0; }
+  .d-d .chk .box { color: #4ade80; }
+  .d-d .chk .box.off { color: #3f8a58; }
+  .d-d .chk .lbl { color: #d9ffe4; }
+  .d-d .chk .note { margin-left: auto; color: #6fa381; font-size: 9px; }
+  .d-d .meter { display: flex; align-items: center; gap: 7px; padding: 1px 0 3px 33px; color: #4ade80; }
+  .d-d .meter .bar2 { letter-spacing: -1px; }
+  .d-d .meter .bar2 b { color: #1f4d2e; font-weight: 400; }
+  .d-d .adv { display: flex; justify-content: space-between; border-top: 1px solid #1c4628; padding: 7px 0 0; color: #6fa381; }
+  .d-d .adv b { color: #fbbf24; font-weight: 600; }
+  .d-d .foot { display: flex; justify-content: space-between; margin-top: 9px; color: #4d7d5d; font-size: 8.5px; }
+  .d-d .foot kbd { border-color: #275a37; color: #8fd8a5; background: #08130b; }
+</style>
+<article class="concept" id="concept-d">
+  <div class="concept-meta">
+    <div class="num">D</div>
+    <div>
+      <h2>Phosphor Terminal</h2>
+      <p>Monospace HUD inspired by a green-phosphor console. Dotted stat table, ASCII section rules, bracketed switches.</p>
+    </div>
+    <div class="swatches">
+      <i style="background:#050a06"></i><i style="background:#4ade80"></i><i style="background:#fbbf24"></i><i style="background:#1c4628"></i>
+    </div>
+  </div>
+  <div class="mock d-d">
+    <div class="popup">
+      <div class="bar">
+        <i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>
+        <span>fsrcnnx — webgpu — 390×s</span>
+      </div>
+      <div class="body">
+        <div class="banner"><b>FSRCNNX://UPSCALE</b><em>v0.49.0</em></div>
+        <div class="prompt">$ fsrcnnx status <span>— active</span></div>
+
+        <div class="tbl">
+          <div class="tr"><span>WEBGPU</span><i></i><b class="g">READY</b></div>
+          <div class="tr"><span>VIDEO</span><i></i><b>1920×1080</b></div>
+          <div class="tr"><span>ENGINE</span><i></i><b>FSRCNNX std</b></div>
+          <div class="tr"><span>FRAMES</span><i></i><b>12480</b></div>
+          <div class="tr"><span>OUTPUT</span><i></i><b class="a">3840×2160 @ 120fps</b></div>
+        </div>
+
+        <div class="modes"><span>[ OFF ]</span><span>[ PASS ]</span><span class="on">[● UPSCALE ]</span></div>
+
+        <div class="sec">
+          <h3>── PIPELINE ────────</h3>
+          <div class="line"><span class="k">engine</span><span class="v">FSRCNNX standard</span></div>
+          <div class="line"><span class="k">policy</span><span class="v">source &lt; display</span></div>
+          <div class="chk"><span class="box">[x]</span><span class="lbl">SSimDownscaler</span><span class="note">sharp ds</span></div>
+          <div class="chk"><span class="box">[x]</span><span class="lbl">Adaptive sharpen</span><span class="note">1.2</span></div>
+          <div class="meter"><span class="bar2">██████<b>████</b></span><span>▮</span></div>
+        </div>
+
+        <div class="sec">
+          <h3>── MOTION ──────────</h3>
+          <div class="chk"><span class="box off">[ ]</span><span class="lbl">Frame interpolation</span><span class="note">RIFE 4.26</span></div>
+          <div class="chk"><span class="box off">[ ]</span><span class="lbl">Blend ladder</span><span class="note">off</span></div>
+        </div>
+
+        <div class="adv"><span>$ advanced --site</span><b>[ + ]</b></div>
+        <div class="foot"><span><kbd>Alt+Shift+U</kbd> upscale</span><span><kbd>Alt+Shift+S</kbd> stats</span></div>
+      </div>
+    </div>
+  </div>
+</article>
+<!-- ============ E · GLASS AURORA ============ -->
+<style>
+  .d-e .popup {
+    background:
+      radial-gradient(220px 180px at 95% 2%, rgba(192, 132, 252, .55), transparent 70%),
+      radial-gradient(240px 200px at 0% 28%, rgba(34, 211, 238, .32), transparent 72%),
+      radial-gradient(260px 200px at 80% 92%, rgba(244, 114, 182, .35), transparent 72%),
+      #080c22;
+    color: #f4f6ff;
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+    padding: 15px 14px 12px;
+    font-size: 12px;
+  }
+  .d-e .top { display: flex; align-items: center; gap: 10px; margin-bottom: 11px; }
+  .d-e .logo {
+    width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center;
+    background: linear-gradient(135deg, rgba(125, 211, 252, .35), rgba(192, 132, 252, .4));
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3), 0 8px 24px -8px rgba(125, 211, 252, .55);
+    color: #fff;
+  }
+  .d-e .logo .i { width: 17px; height: 17px; }
+  .d-e .name { font-size: 15px; font-weight: 800; letter-spacing: .01em; }
+  .d-e .sub { font-size: 9.5px; color: rgba(226, 234, 255, .64); margin-top: 1px; }
+  .d-e .chip {
+    margin-left: auto; font-size: 9px; font-weight: 700; padding: 5px 9px; border-radius: 999px;
+    background: rgba(255, 255, 255, .10); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); color: #c9f7e4;
+    backdrop-filter: blur(10px);
+  }
+  .d-e .glass {
+    background: rgba(255, 255, 255, .075);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), 0 18px 36px -24px rgba(0, 0, 0, .8);
+    backdrop-filter: blur(16px);
+    border-radius: 18px;
+    padding: 11px 12px;
+    margin-bottom: 9px;
+  }
+  .d-e .hero { text-align: left; }
+  .d-e .hero-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .d-e .hero-top b { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+  .d-e .hero-top b span { background: linear-gradient(90deg, #7dd3fc, #c084fc, #f0abfc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .d-e .orb {
+    width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+    background: linear-gradient(135deg, #7dd3fc, #c084fc 55%, #f0abfc); color: #0a0f2a;
+    box-shadow: 0 0 26px rgba(192, 132, 252, .65);
+  }
+  .d-e .orb .i { width: 15px; height: 15px; }
+  .d-e .resline { font: 10px ui-monospace, Consolas, monospace; color: rgba(226, 234, 255, .72); margin-bottom: 9px; }
+  .d-e .resline b { color: #fff; }
+  .d-e .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; border-radius: 999px; background: rgba(5, 8, 26, .38); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+  .d-e .seg span { text-align: center; padding: 6px 4px; border-radius: 999px; font-size: 10.5px; font-weight: 650; color: rgba(226, 234, 255, .68); }
+  .d-e .seg .on { background: linear-gradient(90deg, #7dd3fc, #c084fc 55%, #f0abfc); color: #0a0f2a; font-weight: 800; box-shadow: 0 6px 18px -6px rgba(192, 132, 252, .8); }
+  .d-e .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 9px; }
+  .d-e .tile { background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15); border-radius: 13px; padding: 7px 9px; }
+  .d-e .tile small { display: block; font-size: 8px; text-transform: uppercase; letter-spacing: .08em; color: rgba(226, 234, 255, .58); font-weight: 700; }
+  .d-e .tile b { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 700; color: #fff; }
+  .d-e .tile b.ok { color: #86efac; }
+  .d-e h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .11em; color: rgba(226, 234, 255, .7); }
+  .d-e h3 .i { width: 12px; height: 12px; color: #c4b5fd; }
+  .d-e .field { display: block; margin-bottom: 7px; }
+  .d-e .field > span { display: block; font-size: 8.5px; font-weight: 700; color: rgba(226, 234, 255, .56); margin-bottom: 4px; }
+  .d-e .sel { display: flex; align-items: center; justify-content: space-between; height: 30px; padding: 0 9px 0 10px; border-radius: 10px; background: rgba(5, 8, 26, .36); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); font-size: 11.5px; color: #f4f6ff; }
+  .d-e .sel .i { width: 12px; height: 12px; color: rgba(226, 234, 255, .55); }
+  .d-e .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; }
+  .d-e .row b { display: block; font-size: 11.5px; font-weight: 650; }
+  .d-e .row small { display: block; font-size: 9px; color: rgba(226, 234, 255, .58); margin-top: 1px; }
+  .d-e .sw { flex: none; width: 32px; height: 18px; border-radius: 999px; background: rgba(255, 255, 255, .16); position: relative; }
+  .d-e .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); }
+  .d-e .sw.on { background: linear-gradient(90deg, #7dd3fc, #c084fc); box-shadow: 0 0 16px -3px rgba(192, 132, 252, .7); }
+  .d-e .sw.on::after { left: auto; right: 2px; background: #0a0f2a; }
+  .d-e .range { display: flex; align-items: center; gap: 9px; padding: 1px 0 2px; }
+  .d-e .track { flex: 1; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, .16); position: relative; }
+  .d-e .track i { position: absolute; inset: 0 auto 0 0; width: 60%; border-radius: 999px; background: linear-gradient(90deg, #7dd3fc, #c084fc); }
+  .d-e .track::after { content: ""; position: absolute; left: 60%; top: 50%; width: 12px; height: 12px; border-radius: 50%; background: #fff; transform: translate(-50%, -50%); box-shadow: 0 0 10px rgba(192, 132, 252, .8); }
+  .d-e .val { width: 22px; text-align: right; font: 10px ui-monospace, Consolas, monospace; color: #c4b5fd; }
+  .d-e .adv { display: flex; justify-content: space-between; align-items: center; border-radius: 14px; padding: 9px 12px; background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); font-size: 11px; font-weight: 650; color: rgba(244, 246, 255, .86); }
+  .d-e .adv .i { width: 13px; height: 13px; opacity: .7; }
+  .d-e .foot { display: flex; justify-content: space-between; margin-top: 9px; font-size: 8.5px; color: rgba(226, 234, 255, .48); }
+  .d-e .foot kbd { border-color: rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .08); color: #dbe4ff; }
+</style>
+<article class="concept" id="concept-e">
+  <div class="concept-meta">
+    <div class="num">E</div>
+    <div>
+      <h2>Glass Aurora</h2>
+      <p>Dark aurora gradient with frosted glass cards, glowing gradient hero and large gradient-pill mode switch.</p>
+    </div>
+    <div class="swatches">
+      <i style="background:#080c22"></i><i style="background:#7dd3fc"></i><i style="background:#c084fc"></i><i style="background:#f0abfc"></i>
+    </div>
+  </div>
+  <div class="mock d-e">
+    <div class="popup">
+      <div class="top">
+        <span class="logo"><svg class="i"><use href="#i-spark"/></svg></span>
+        <div>
+          <div class="name">FSRCNNX</div>
+          <div class="sub">WebGPU Video Upscaler</div>
+        </div>
+        <span class="chip">◉ WebGPU Ready</span>
+      </div>
+
+      <div class="glass hero">
+        <div class="hero-top">
+          <b><span>Upscale ON</span></b>
+          <span class="orb"><svg class="i"><use href="#i-bolt"/></svg></span>
+        </div>
+        <div class="resline"><b>1920×1080</b> → <b>3840×2160</b> · 60 → 120 fps</div>
+        <div class="seg"><span>Off</span><span>Passthrough</span><span class="on">Upscale</span></div>
+      </div>
+
+      <div class="tiles">
+        <div class="tile"><small>Engine</small><b>FSRCNNX</b></div>
+        <div class="tile"><small>Frames</small><b>12,480</b></div>
+        <div class="tile"><small>Video</small><b>1080p</b></div>
+      </div>
+
+      <div class="glass">
+        <h3><svg class="i"><use href="#i-spark"/></svg> Pipeline</h3>
+        <label class="field"><span>Engine</span><div class="sel">FSRCNNX standard <svg class="i"><use href="#i-chev"/></svg></div></label>
+        <label class="field"><span>When to upscale</span><div class="sel">Source below display <svg class="i"><use href="#i-chev"/></svg></div></label>
+        <div class="row">
+          <div><b>SSimDownscaler</b><small>Sharp downscale to display</small></div>
+          <span class="sw on"></span>
+        </div>
+        <div class="row">
+          <div><b>Adaptive sharpen</b><small>Strength 1.2</small></div>
+          <span class="sw on"></span>
+        </div>
+        <div class="range"><span class="track"><i></i></span><span class="val">1.2</span></div>
+      </div>
+
+      <div class="glass">
+        <h3><svg class="i"><use href="#i-motion"/></svg> Motion</h3>
+        <div class="row" style="padding:0">
+          <div><b>Frame interpolation</b><small>RIFE 4.26 · 60 → 120 fps</small></div>
+          <span class="sw"></span>
+        </div>
+      </div>
+
+      <div class="adv">Advanced &amp; site options <svg class="i"><use href="#i-chev"/></svg></div>
+      <div class="foot"><span><kbd>Alt+Shift+U</kbd> upscale</span><span><kbd>Alt+Shift+S</kbd> stats</span></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============ F · TERRACOTTA RETRO ============ -->
+<style>
+  .d-f .popup {
+    background: #f6ead8;
+    color: #2c1c12;
+    font-family: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    padding: 12px 12px 11px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .d-f .head {
+    display: flex; align-items: center; gap: 10px; padding: 10px 11px; margin-bottom: 10px;
+    background: #f4c95d; border: 2px solid #2c1c12; border-radius: 12px; box-shadow: 4px 4px 0 #2c1c12;
+  }
+  .d-f .mark {
+    width: 32px; height: 32px; border-radius: 9px; border: 2px solid #2c1c12; background: #e86a33;
+    display: grid; place-items: center; color: #fff8ec;
+  }
+  .d-f .mark .i { width: 16px; height: 16px; }
+  .d-f .name { font-size: 17px; font-weight: 900; letter-spacing: -0.01em; line-height: 1; }
+  .d-f .sub { font-size: 9px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; margin-top: 2px; opacity: .8; }
+  .d-f .ready {
+    margin-left: auto; font-size: 8px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+    background: #fff8ec; border: 2px solid #2c1c12; border-radius: 999px; padding: 4px 7px; white-space: nowrap;
+  }
+  .d-f .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
+  .d-f .modes span {
+    text-align: center; padding: 8px 3px; border: 2px solid #2c1c12; border-radius: 10px;
+    background: #fff8ec; box-shadow: 3px 3px 0 #2c1c12; font-size: 11px; font-weight: 800;
+  }
+  .d-f .modes .pass { background: #cfe7df; }
+  .d-f .modes .on { background: #e86a33; color: #fff8ec; }
+  .d-f .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+  .d-f .stat { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 8px; background: #fff8ec; border: 2px solid #2c1c12; border-radius: 8px; }
+  .d-f .stat small { font-size: 8px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #7a5a44; }
+  .d-f .stat b { font-size: 10.5px; font-weight: 800; }
+  .d-f .stat b.ok { color: #0f766e; }
+  .d-f .res {
+    display: flex; justify-content: center; align-items: center; gap: 6px; margin-bottom: 10px;
+    background: #2c1c12; color: #fff8ec; border-radius: 8px; padding: 6px 8px; font: 700 10px ui-monospace, Consolas, monospace;
+  }
+  .d-f .res em { color: #f4c95d; font-style: normal; }
+  .d-f .card { background: #fff8ec; border: 2px solid #2c1c12; border-radius: 12px; box-shadow: 4px 4px 0 #2c1c12; padding: 10px 11px; margin-bottom: 10px; }
+  .d-f .card h3 {
+    display: inline-flex; align-items: center; gap: 5px; margin: 0 0 8px; padding: 3px 7px;
+    background: #f4c95d; border: 2px solid #2c1c12; border-radius: 6px; font-size: 8.5px; font-weight: 900;
+    text-transform: uppercase; letter-spacing: .08em;
+  }
+  .d-f .card.teal h3 { background: #9fd8c9; }
+  .d-f .card h3 .i { width: 11px; height: 11px; }
+  .d-f .field { display: block; margin-bottom: 7px; }
+  .d-f .field > span { display: block; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: #7a5a44; margin-bottom: 3px; }
+  .d-f .sel { display: flex; align-items: center; justify-content: space-between; height: 30px; padding: 0 8px 0 9px; background: #fff; border: 2px solid #2c1c12; border-radius: 8px; font-size: 11px; font-weight: 700; }
+  .d-f .sel .i { width: 12px; height: 12px; }
+  .d-f .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; }
+  .d-f .row b { display: block; font-size: 11.5px; font-weight: 800; }
+  .d-f .row small { display: block; font-size: 9px; font-weight: 600; color: #7a5a44; margin-top: 1px; }
+  .d-f .sw { flex: none; width: 34px; height: 19px; border-radius: 999px; border: 2px solid #2c1c12; background: #f0e2cf; position: relative; }
+  .d-f .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%; background: #2c1c12; }
+  .d-f .sw.on { background: #0f766e; }
+  .d-f .sw.on::after { left: auto; right: 2px; background: #fff8ec; }
+  .d-f .range { display: flex; align-items: center; gap: 8px; padding: 1px 0 2px; }
+  .d-f .track { flex: 1; height: 8px; border-radius: 999px; border: 2px solid #2c1c12; background: #f0e2cf; position: relative; }
+  .d-f .track i { position: absolute; inset: 0 auto 0 0; width: 60%; background: #e86a33; border-radius: 999px 0 0 999px; }
+  .d-f .track::after { content: ""; position: absolute; left: 60%; top: 50%; width: 13px; height: 13px; border-radius: 50%; background: #fff8ec; border: 2px solid #2c1c12; transform: translate(-50%, -50%); }
+  .d-f .val { width: 22px; text-align: right; font-size: 10px; font-weight: 800; }
+  .d-f .adv { display: flex; justify-content: space-between; align-items: center; border: 2px dashed #2c1c12; border-radius: 10px; padding: 8px 10px; background: #fff8ec; font-size: 11px; font-weight: 800; }
+  .d-f .adv .i { width: 13px; height: 13px; }
+  .d-f .foot { display: flex; justify-content: space-between; margin-top: 9px; font-size: 8.5px; font-weight: 700; color: #7a5a44; }
+  .d-f .foot kbd { border: 1.5px solid #2c1c12; background: #fff8ec; color: #2c1c12; }
+</style>
+<article class="concept" id="concept-f">
+  <div class="concept-meta">
+    <div class="num">F</div>
+    <div>
+      <h2>Terracotta Retro</h2>
+      <p>Warm neo-retro look. Chunky outlined cards with hard offset shadows, mustard/coral/teal palette, bold controls.</p>
+    </div>
+    <div class="swatches">
+      <i style="background:#f6ead8"></i><i style="background:#f4c95d"></i><i style="background:#e86a33"></i><i style="background:#0f766e"></i>
+    </div>
+  </div>
+  <div class="mock d-f">
+    <div class="popup">
+      <div class="head">
+        <span class="mark"><svg class="i"><use href="#i-bolt"/></svg></span>
+        <div>
+          <div class="name">FSRCNNX</div>
+          <div class="sub">WebGPU Upscaler</div>
+        </div>
+        <span class="ready">● WebGPU Ready</span>
+      </div>
+
+      <div class="modes"><span>Off</span><span class="pass">Passthrough</span><span class="on">Upscale</span></div>
+
+      <div class="stats">
+        <div class="stat"><small>Video</small><b>1920×1080</b></div>
+        <div class="stat"><small>Frames</small><b>12,480</b></div>
+        <div class="stat"><small>Engine</small><b>FSRCNNX</b></div>
+        <div class="stat"><small>Status</small><b class="ok">Ready</b></div>
+      </div>
+      <div class="res"><span>1920×1080 → 3840×2160</span><em>60→120 fps</em></div>
+
+      <div class="card">
+        <h3><svg class="i"><use href="#i-spark"/></svg> Pipeline</h3>
+        <label class="field"><span>Engine</span><div class="sel">FSRCNNX standard <svg class="i"><use href="#i-chev"/></svg></div></label>
+        <label class="field"><span>When to upscale</span><div class="sel">Source below display <svg class="i"><use href="#i-chev"/></svg></div></label>
+        <div class="row">
+          <div><b>SSimDownscaler</b><small>Sharp downscale to display</small></div>
+          <span class="sw on"></span>
+        </div>
+        <div class="row">
+          <div><b>Adaptive sharpen</b><small>Strength 1.2</small></div>
+          <span class="sw on"></span>
+        </div>
+        <div class="range"><span class="track"><i></i></span><span class="val">1.2</span></div>
+      </div>
+
+      <div class="card teal">
+        <h3><svg class="i"><use href="#i-motion"/></svg> Motion</h3>
+        <div class="row" style="padding:0">
+          <div><b>Frame interpolation</b><small>RIFE 4.26 · 60 → 120 fps</small></div>
+          <span class="sw"></span>
+        </div>
+      </div>
+
+      <div class="adv">Advanced &amp; site options <svg class="i"><use href="#i-chev"/></svg></div>
+      <div class="foot"><span><kbd>Alt+Shift+U</kbd> upscale</span><span><kbd>Alt+Shift+S</kbd> stats</span></div>
+    </div>
+  </div>
+</article>
+<!-- ============ G · SWISS MONOCHROME ============ -->
+<style>
+  .d-g .popup {
+    background: #fafafa;
+    color: #0a0a0a;
+    font-family: "Helvetica Neue", Helvetica, Inter, ui-sans-serif, Arial, sans-serif;
+    padding: 16px 16px 12px;
+    font-size: 12px;
+  }
+  .d-g .top { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .d-g .mark { width: 24px; height: 24px; background: #0a0a0a; color: #fafafa; display: grid; place-items: center; }
+  .d-g .mark .i { width: 13px; height: 13px; }
+  .d-g .brand { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  .d-g .brand small { display: block; margin-top: 1px; font-size: 8px; font-weight: 500; letter-spacing: .08em; color: #6b6b6b; }
+  .d-g .ver { margin-left: auto; font: 9px ui-monospace, Consolas, monospace; color: #6b6b6b; letter-spacing: .04em; }
+  .d-g .hero { border-top: 2px solid #0a0a0a; padding-top: 9px; margin-bottom: 10px; }
+  .d-g .hero-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+  .d-g .hero h1 { margin: 0; font-size: 36px; line-height: .9; font-weight: 800; letter-spacing: -0.05em; text-transform: uppercase; }
+  .d-g .hero h1 i { display: inline-block; width: 9px; height: 9px; background: #e11d2e; margin-left: 4px; vertical-align: 4px; }
+  .d-g .hero .mode-label { text-align: right; font-size: 8px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: #6b6b6b; line-height: 1.6; }
+  .d-g .hero .mode-label b { display: block; color: #0a0a0a; font-size: 10px; }
+  .d-g .res { margin-top: 8px; font: 10px ui-monospace, Consolas, monospace; color: #4b4b4b; letter-spacing: -.01em; }
+  .d-g .res b { color: #0a0a0a; font-weight: 700; }
+  .d-g .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-bottom: 12px; border: 1px solid #0a0a0a; }
+  .d-g .modes span { text-align: center; padding: 8px 4px; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .d-g .modes span + span { border-left: 1px solid #0a0a0a; }
+  .d-g .modes .on { background: #0a0a0a; color: #fafafa; }
+  .d-g .specs { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid #0a0a0a; border-bottom: 1px solid #0a0a0a; margin-bottom: 13px; }
+  .d-g .spec { padding: 6px 7px; }
+  .d-g .spec + .spec { border-left: 1px solid #d4d4d4; }
+  .d-g .spec small { display: block; font-size: 7px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #6b6b6b; }
+  .d-g .spec b { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 750; white-space: nowrap; }
+  .d-g .spec b.ok { color: #0a0a0a; }
+  .d-g .spec b.ok::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #e11d2e; margin-right: 4px; vertical-align: 1px; }
+  .d-g .sec { margin-bottom: 11px; }
+  .d-g .sec-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px; }
+  .d-g .sec-head h3 { margin: 0; font-size: 8px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; color: #6b6b6b; }
+  .d-g .sec-head em { font: 8px ui-monospace, Consolas, monospace; color: #9a9a9a; font-style: normal; }
+  .d-g .opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid #e3e3e3; }
+  .d-g .opt b { font-size: 11px; font-weight: 650; letter-spacing: -.005em; }
+  .d-g .opt small { display: block; font-size: 9px; color: #737373; margin-top: 1px; }
+  .d-g .choice { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 600; border-bottom: 1px solid #0a0a0a; padding: 1px 0; white-space: nowrap; }
+  .d-g .choice .i { width: 10px; height: 10px; }
+  .d-g .sw { flex: none; width: 28px; height: 15px; border-radius: 999px; background: #d4d4d4; position: relative; }
+  .d-g .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%; background: #fafafa; }
+  .d-g .sw.on { background: #0a0a0a; }
+  .d-g .sw.on::after { left: auto; right: 2px; }
+  .d-g .range { display: flex; align-items: center; gap: 8px; padding: 7px 0 1px; }
+  .d-g .track { flex: 1; height: 2px; background: #d4d4d4; position: relative; }
+  .d-g .track i { position: absolute; inset: 0 auto 0 0; width: 60%; background: #0a0a0a; }
+  .d-g .track::after { content: ""; position: absolute; left: 60%; top: 50%; width: 9px; height: 9px; background: #e11d2e; transform: translate(-50%, -50%); }
+  .d-g .val { width: 22px; text-align: right; font: 10px ui-monospace, Consolas, monospace; color: #4b4b4b; }
+  .d-g .adv { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #0a0a0a; border-bottom: 1px solid #0a0a0a; padding: 8px 0; margin-top: 3px; font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  .d-g .adv span:last-child { font-weight: 500; color: #6b6b6b; letter-spacing: .06em; }
+  .d-g .foot { display: flex; justify-content: space-between; margin-top: 9px; font-size: 8.5px; color: #737373; }
+  .d-g .foot kbd { border-color: #0a0a0a; color: #0a0a0a; background: transparent; }
+</style>
+<article class="concept" id="concept-g">
+  <div class="concept-meta">
+    <div class="num">G</div>
+    <div>
+      <h2>Swiss Monochrome</h2>
+      <p>Ultra-clean Helvetica grid. Giant active status, flat square controls, hairlines and a single signal-red accent.</p>
+    </div>
+    <div class="swatches">
+      <i style="background:#fafafa"></i><i style="background:#0a0a0a"></i><i style="background:#e11d2e"></i><i style="background:#d4d4d4"></i>
+    </div>
+  </div>
+  <div class="mock d-g">
+    <div class="popup">
+      <div class="top">
+        <span class="mark"><svg class="i"><use href="#i-bolt"/></svg></span>
+        <span class="brand">FSRCNNX<small>WebGPU Video Upscaler</small></span>
+        <span class="ver">v0.49.0</span>
+      </div>
+
+      <div class="hero">
+        <div class="hero-row">
+          <h1>Active<i></i></h1>
+          <div class="mode-label">Mode<b>Upscale</b></div>
+        </div>
+        <div class="res"><b>1920×1080</b> → <b>3840×2160</b> &nbsp;/&nbsp; 60 → 120 fps</div>
+      </div>
+
+      <div class="modes"><span>Off</span><span>Passthrough</span><span class="on">Upscale</span></div>
+
+      <div class="specs">
+        <div class="spec"><small>WebGPU</small><b class="ok">Ready</b></div>
+        <div class="spec"><small>Video</small><b>1080p</b></div>
+        <div class="spec"><small>Engine</small><b>FSRCNNX</b></div>
+        <div class="spec"><small>Frames</small><b>12,480</b></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><h3>Pipeline</h3><em>01</em></div>
+        <div class="opt">
+          <div><b>Engine</b></div>
+          <span class="choice">FSRCNNX standard <svg class="i"><use href="#i-chev"/></svg></span>
+        </div>
+        <div class="opt">
+          <div><b>When to upscale</b></div>
+          <span class="choice">Source below display <svg class="i"><use href="#i-chev"/></svg></span>
+        </div>
+        <div class="opt">
+          <div><b>SSimDownscaler</b><small>Sharp downscale to display</small></div>
+          <span class="sw on"></span>
+        </div>
+        <div class="opt">
+          <div><b>Adaptive sharpen</b></div>
+          <span class="sw on"></span>
+        </div>
+        <div class="range"><span class="track"><i></i></span><span class="val">1.2</span></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><h3>Motion</h3><em>02</em></div>
+        <div class="opt" style="border-bottom:0">
+          <div><b>Frame interpolation</b><small>RIFE 4.26 · 60 → 120 fps</small></div>
+          <span class="sw"></span>
+        </div>
+      </div>
+
+      <div class="adv"><span>Advanced &amp; site options</span><span>Open  +</span></div>
+      <div class="foot"><span><kbd>Alt+Shift+U</kbd> upscale</span><span><kbd>Alt+Shift+S</kbd> stats</span></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============ H · DEEP OCEAN ============ -->
+<style>
+  .d-h .popup {
+    background:
+      radial-gradient(280px 180px at 88% -4%, rgba(45, 212, 191, .16), transparent 70%),
+      linear-gradient(170deg, #06222b 0%, #08313a 55%, #051a21 100%);
+    color: #e6f6f4;
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+    padding: 14px 14px 0;
+    font-size: 12px;
+  }
+  .d-h .top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .d-h .logo {
+    width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center;
+    background: linear-gradient(135deg, #2dd4bf, #0e7490); color: #04222a;
+    box-shadow: 0 8px 20px -8px rgba(45, 212, 191, .65);
+  }
+  .d-h .logo .i { width: 17px; height: 17px; }
+  .d-h .name { font-size: 15px; font-weight: 800; letter-spacing: .01em; }
+  .d-h .sub { font-size: 9.5px; color: #7baab0; margin-top: 1px; }
+  .d-h .on {
+    margin-left: auto; display: flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px;
+    background: rgba(45, 212, 191, .12); box-shadow: inset 0 0 0 1px rgba(45, 212, 191, .4);
+    color: #5eead4; font-size: 9px; font-weight: 800; letter-spacing: .08em;
+  }
+  .d-h .on::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #2dd4bf; box-shadow: 0 0 8px #2dd4bf; }
+  .d-h .kpis { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 7px; margin-bottom: 9px; }
+  .d-h .kpi { background: rgba(12, 44, 52, .85); border: 1px solid #194a54; border-radius: 12px; padding: 8px 9px; min-width: 0; }
+  .d-h .kpi small { display: block; font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .09em; color: #6f9fa6; }
+  .d-h .kpi b { display: block; margin-top: 2px; font-size: 13px; font-weight: 750; color: #f0fbfa; white-space: nowrap; }
+  .d-h .kpi b.aqua { color: #2dd4bf; }
+  .d-h .kpi b.sand { color: #fcd34d; }
+  .d-h .kpi em { display: block; font-style: normal; font-size: 8.5px; color: #7baab0; margin-top: 1px; }
+  .d-h .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 10px; }
+  .d-h .seg span { text-align: center; padding: 8px 4px; border-radius: 10px; border: 1px solid #1b4c56; background: #0a2a32; color: #88b5bb; font-size: 11px; font-weight: 650; }
+  .d-h .seg .on { background: linear-gradient(180deg, #2dd4bf, #14b8a6); border-color: #5eead4; color: #032128; font-weight: 800; box-shadow: 0 8px 18px -8px rgba(45, 212, 191, .7); }
+  .d-h .panel { background: #0a2a32; border: 1px solid #184852; border-radius: 14px; padding: 4px 11px; margin-bottom: 8px; }
+  .d-h .grp { padding: 9px 0; }
+  .d-h .grp + .grp { border-top: 1px solid #16434c; }
+  .d-h .grp h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 7px; font-size: 8.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .11em; color: #5eead4; }
+  .d-h .grp h3 .i { width: 11px; height: 11px; }
+  .d-h .field { display: grid; grid-template-columns: 82px 1fr; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .d-h .field > span { font-size: 10px; font-weight: 600; color: #8db8be; }
+  .d-h .sel { display: flex; align-items: center; justify-content: space-between; height: 28px; padding: 0 8px 0 9px; background: #072128; border: 1px solid #1b4c56; border-radius: 8px; font-size: 10.5px; color: #e6f6f4; }
+  .d-h .sel .i { width: 11px; height: 11px; color: #6f9fa6; }
+  .d-h .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 0; }
+  .d-h .row b { display: block; font-size: 11px; font-weight: 650; }
+  .d-h .row small { display: block; font-size: 9px; color: #7baab0; }
+  .d-h .sw { flex: none; width: 30px; height: 17px; border-radius: 999px; background: #123e47; position: relative; box-shadow: inset 0 0 0 1px #1d5560; }
+  .d-h .sw::after { content: ""; position: absolute; top: 2.5px; left: 2.5px; width: 12px; height: 12px; border-radius: 50%; background: #7baab0; }
+  .d-h .sw.on { background: #14b8a6; box-shadow: 0 0 12px -3px rgba(45, 212, 191, .7); }
+  .d-h .sw.on::after { left: auto; right: 2.5px; background: #04222a; }
+  .d-h .range { display: flex; align-items: center; gap: 8px; padding: 2px 0 2px 90px; }
+  .d-h .track { flex: 1; height: 4px; border-radius: 999px; background: #123e47; position: relative; }
+  .d-h .track i { position: absolute; inset: 0 auto 0 0; width: 60%; border-radius: 999px; background: #2dd4bf; }
+  .d-h .track::after { content: ""; position: absolute; left: 60%; top: 50%; width: 10px; height: 10px; border-radius: 50%; background: #f0fbfa; transform: translate(-50%, -50%); box-shadow: 0 0 0 3px rgba(45, 212, 191, .25); }
+  .d-h .val { width: 22px; text-align: right; font: 10px ui-monospace, Consolas, monospace; color: #fcd34d; }
+  .d-h .adv { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: rgba(10, 42, 50, .7); border: 1px solid #184852; border-radius: 10px; font-size: 10.5px; font-weight: 650; color: #a9d3d8; }
+  .d-h .adv .i { width: 12px; height: 12px; }
+  .d-h .foot { display: flex; justify-content: space-between; margin: 10px -14px 0; padding: 8px 14px; background: rgba(4, 22, 28, .75); border-top: 1px solid #12404a; font-size: 8.5px; color: #6f9fa6; }
+  .d-h .foot kbd { border-color: #1f5762; background: #0a2a32; color: #9ed3d8; }
+</style>
+<article class="concept" id="concept-h">
+  <div class="concept-meta">
+    <div class="num">H</div>
+    <div>
+      <h2>Deep Ocean</h2>
+      <p>Teal ocean gradient dashboard. Three KPI tiles, one merged settings surface with form-style rows, docked shortcut bar.</p>
+    </div>
+    <div class="swatches">
+      <i style="background:#06222b"></i><i style="background:#2dd4bf"></i><i style="background:#fcd34d"></i><i style="background:#0a2a32"></i>
+    </div>
+  </div>
+  <div class="mock d-h">
+    <div class="popup">
+      <div class="top">
+        <span class="logo"><svg class="i"><use href="#i-spark"/></svg></span>
+        <div>
+          <div class="name">FSRCNNX</div>
+          <div class="sub">WebGPU Video Upscaler</div>
+        </div>
+        <span class="on">ON</span>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><small>Output</small><b class="aqua">4K UHD</b><em>1080p source</em></div>
+        <div class="kpi"><small>Frame rate</small><b>60→120</b><em>fps in / out</em></div>
+        <div class="kpi"><small>Frames</small><b class="sand">12,480</b><em>FSRCNNX</em></div>
+      </div>
+
+      <div class="seg"><span>Off</span><span>Passthrough</span><span class="on">Upscale</span></div>
+
+      <div class="panel">
+        <div class="grp">
+          <h3><svg class="i"><use href="#i-spark"/></svg> Pipeline · WebGPU Ready</h3>
+          <div class="field"><span>Engine</span><div class="sel">FSRCNNX standard <svg class="i"><use href="#i-chev"/></svg></div></div>
+          <div class="field" style="margin-bottom:0"><span>When to upscale</span><div class="sel">Source below display <svg class="i"><use href="#i-chev"/></svg></div></div>
+        </div>
+        <div class="grp">
+          <h3><svg class="i"><use href="#i-wand"/></svg> Detail</h3>
+          <div class="row">
+            <div><b>SSimDownscaler</b><small>Sharp downscale to display</small></div>
+            <span class="sw on"></span>
+          </div>
+          <div class="row" style="padding-bottom:0">
+            <div><b>Adaptive sharpen</b><small>Strength 1.2</small></div>
+            <span class="sw on"></span>
+          </div>
+          <div class="range"><span class="track"><i></i></span><span class="val">1.2</span></div>
+        </div>
+        <div class="grp">
+          <h3><svg class="i"><use href="#i-motion"/></svg> Motion</h3>
+          <div class="row" style="padding:0">
+            <div><b>Frame interpolation</b><small>RIFE 4.26 · 60 → 120 fps</small></div>
+            <span class="sw"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="adv">Advanced &amp; site-specific <svg class="i"><use href="#i-chev"/></svg></div>
+      <div class="foot"><span><kbd>Alt+Shift+U</kbd> upscale</span><span><kbd>Alt+Shift+S</kbd> stats</span></div>
+    </div>
+  </div>
+</article>
+<!-- ============ I · COLOR-BLOCK POP ============ -->
+<style>
+  .d-i .popup {
+    background: #fffdf7;
+    color: #111827;
+    font-family: ui-rounded, "Trebuchet MS", "Segoe UI", ui-sans-serif, sans-serif;
+    padding: 12px 12px 11px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .d-i .head {
+    display: flex; align-items: center; gap: 9px; padding: 10px 11px; margin-bottom: 9px;
+    background: #4cc9f0; border: 2px solid #111827; border-radius: 16px;
+  }
+  .d-i .mark { width: 32px; height: 32px; border-radius: 10px; background: #111827; color: #ffd23f; display: grid; place-items: center; }
+  .d-i .mark .i { width: 17px; height: 17px; }
+  .d-i .name { font-size: 17px; font-weight: 900; line-height: 1; letter-spacing: -0.01em; }
+  .d-i .sub { font-size: 9px; font-weight: 700; margin-top: 2px; opacity: .72; text-transform: uppercase; letter-spacing: .05em; }
+  .d-i .on {
+    margin-left: auto; background: #ffd23f; border: 2px solid #111827; border-radius: 999px;
+    padding: 4px 8px; font-size: 8.5px; font-weight: 900; white-space: nowrap; letter-spacing: .03em;
+  }
+  .d-i .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 9px; }
+  .d-i .mode {
+    border: 2px solid #111827; border-radius: 14px; background: #eef0f4; padding: 8px 4px 7px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10px; font-weight: 800;
+  }
+  .d-i .mode .i { width: 16px; height: 16px; }
+  .d-i .mode.pass { background: #b8f2e6; }
+  .d-i .mode.on { background: #ff8787; box-shadow: 0 4px 0 #111827; transform: translateY(-2px); }
+  .d-i .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+  .d-i .chip { display: flex; align-items: center; justify-content: space-between; gap: 6px; border: 2px solid #111827; border-radius: 11px; padding: 5px 8px; font-size: 10.5px; font-weight: 800; }
+  .d-i .chip small { font-size: 8px; text-transform: uppercase; letter-spacing: .06em; font-weight: 800; opacity: .68; }
+  .d-i .c1 { background: #b8f2e6; } .d-i .c2 { background: #ffd23f; } .d-i .c3 { background: #caf0f8; } .d-i .c4 { background: #e6dcff; }
+  .d-i .res { display: flex; justify-content: center; align-items: center; gap: 5px; background: #fff; border: 2px solid #111827; border-radius: 999px; padding: 5px 8px; margin-bottom: 9px; font: 700 9.5px ui-monospace, Consolas, monospace; }
+  .d-i .res em { font-style: normal; color: #ff5d5d; }
+  .d-i .card { border: 2px solid #111827; border-radius: 16px; padding: 9px 10px; margin-bottom: 8px; }
+  .d-i .card.look { background: #fff3c4; }
+  .d-i .card.smooth { background: #dff8f2; }
+  .d-i .tag { display: inline-block; background: #111827; color: #fff; font-size: 8px; font-weight: 900; letter-spacing: .09em; text-transform: uppercase; padding: 3px 7px; border-radius: 6px; margin-bottom: 7px; }
+  .d-i .field { display: block; margin-bottom: 6px; }
+  .d-i .field > span { display: block; font-size: 8.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; opacity: .65; margin-bottom: 3px; }
+  .d-i .sel { display: flex; align-items: center; justify-content: space-between; height: 29px; padding: 0 8px 0 9px; background: #fff; border: 2px solid #111827; border-radius: 9px; font-size: 11px; font-weight: 700; }
+  .d-i .sel .i { width: 12px; height: 12px; }
+  .d-i .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; }
+  .d-i .row b { display: block; font-size: 11px; font-weight: 800; }
+  .d-i .row small { display: block; font-size: 9px; opacity: .68; margin-top: 1px; }
+  .d-i .sw { flex: none; width: 36px; height: 20px; border-radius: 999px; border: 2px solid #111827; background: #fff; position: relative; }
+  .d-i .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #111827; }
+  .d-i .sw.on { background: #2ec4b6; }
+  .d-i .sw.on::after { left: auto; right: 2px; background: #fff; border: 1.5px solid #111827; }
+  .d-i .range { display: flex; align-items: center; gap: 8px; padding: 2px 0; }
+  .d-i .track { flex: 1; height: 8px; border: 2px solid #111827; border-radius: 999px; background: #fff; position: relative; }
+  .d-i .track i { position: absolute; inset: 0 auto 0 0; width: 60%; background: #ff6b6b; border-radius: 999px 0 0 999px; border-right: 2px solid #111827; }
+  .d-i .val { width: 22px; text-align: right; font-size: 10px; font-weight: 900; }
+  .d-i .more { display: flex; justify-content: space-between; align-items: center; background: #cdb4ff; border: 2px solid #111827; border-radius: 999px; padding: 8px 11px; font-size: 11px; font-weight: 900; }
+  .d-i .more .i { width: 13px; height: 13px; }
+  .d-i .foot { display: flex; justify-content: space-between; margin-top: 9px; font-size: 8.5px; font-weight: 700; color: #5b6472; }
+  .d-i .foot kbd { border: 1.5px solid #111827; color: #111827; background: #fff; }
+</style>
+<article class="concept" id="concept-i">
+  <div class="concept-meta">
+    <div class="num">I</div>
+    <div>
+      <h2>Color-Block Pop</h2>
+      <p>Playful color-blocked tiles. Thick ink outlines, bright sky/coral/mint/yellow blocks, big icon mode tiles and chips.</p>
+    </div>
+    <div class="swatches">
+      <i style="background:#fffdf7"></i><i style="background:#4cc9f0"></i><i style="background:#ff8787"></i><i style="background:#ffd23f"></i><i style="background:#2ec4b6"></i>
+    </div>
+  </div>
+  <div class="mock d-i">
+    <div class="popup">
+      <div class="head">
+        <span class="mark"><svg class="i"><use href="#i-bolt"/></svg></span>
+        <div>
+          <div class="name">FSRCNNX</div>
+          <div class="sub">Video Upscaler</div>
+        </div>
+        <span class="on">● UPSCALE ON</span>
+      </div>
+
+      <div class="modes">
+        <div class="mode"><svg class="i"><use href="#i-video"/></svg>Off</div>
+        <div class="mode pass"><svg class="i"><use href="#i-play"/></svg>Pass</div>
+        <div class="mode on"><svg class="i"><use href="#i-bolt"/></svg>Upscale</div>
+      </div>
+
+      <div class="chips">
+        <div class="chip c1"><small>WebGPU</small><span>Ready</span></div>
+        <div class="chip c2"><small>Video</small><span>1080p</span></div>
+        <div class="chip c3"><small>Engine</small><span>FSRCNNX</span></div>
+        <div class="chip c4"><small>Frames</small><span>12,480</span></div>
+      </div>
+      <div class="res">1920×1080 → 3840×2160 <em>· 60→120</em></div>
+
+      <div class="card look">
+        <span class="tag">Look</span>
+        <label class="field"><span>Engine</span><div class="sel">FSRCNNX standard <svg class="i"><use href="#i-chev"/></svg></div></label>
+        <label class="field"><span>When to upscale</span><div class="sel">Source below display <svg class="i"><use href="#i-chev"/></svg></div></label>
+        <div class="row">
+          <div><b>SSimDownscaler</b></div>
+          <span class="sw on"></span>
+        </div>
+        <div class="row">
+          <div><b>Adaptive sharpen</b></div>
+          <span class="sw on"></span>
+        </div>
+        <div class="range"><span class="track"><i></i></span><span class="val">1.2</span></div>
+      </div>
+
+      <div class="card smooth">
+        <span class="tag">Smooth</span>
+        <div class="row" style="padding:0">
+          <div><b>Frame interpolation</b><small>RIFE 4.26 · 60 → 120 fps</small></div>
+          <span class="sw"></span>
+        </div>
+      </div>
+
+      <div class="more">More options &amp; site settings <svg class="i"><use href="#i-chev"/></svg></div>
+      <div class="foot"><span><kbd>Alt+Shift+U</kbd> upscale</span><span><kbd>Alt+Shift+S</kbd> stats</span></div>
+    </div>
+  </div>
+</article>
+
+<!-- ============ J · STUDIO PRO ============ -->
+<style>
+  .d-j .popup {
+    background: #18181b;
+    color: #e4e4e7;
+    font-family: "Segoe UI", Inter, ui-sans-serif, system-ui, sans-serif;
+    padding: 0 0 10px;
+    font-size: 11px;
+  }
+  .d-j .bar { display: flex; align-items: center; gap: 8px; padding: 9px 11px; background: #202024; border-bottom: 1px solid #34343b; }
+  .d-j .mark { width: 24px; height: 24px; border-radius: 5px; background: #3b82f6; color: #fff; display: grid; place-items: center; }
+  .d-j .mark .i { width: 13px; height: 13px; }
+  .d-j .name { font-size: 12.5px; font-weight: 650; letter-spacing: .01em; }
+  .d-j .ver { font-size: 9px; color: #85858f; margin-top: 1px; }
+  .d-j .badges { margin-left: auto; display: flex; align-items: center; gap: 5px; }
+  .d-j .badge { font-size: 8.5px; font-weight: 600; padding: 3px 6px; border-radius: 4px; background: #2a2a30; color: #b4b4be; border: 1px solid #3c3c45; }
+  .d-j .badge.on { background: rgba(34, 197, 94, .14); border-color: rgba(34, 197, 94, .4); color: #4ade80; }
+  .d-j .work { padding: 9px 11px 0; }
+  .d-j .seg { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid #3a3a42; border-radius: 5px; overflow: hidden; margin-bottom: 8px; }
+  .d-j .seg span { text-align: center; padding: 6px 3px; background: #1e1e22; color: #a1a1ab; font-size: 10.5px; font-weight: 600; border-left: 1px solid #3a3a42; }
+  .d-j .seg span:first-child { border-left: 0; }
+  .d-j .seg .on { background: #2d5fbf; color: #fff; font-weight: 700; }
+  .d-j .tabs { display: flex; gap: 2px; border-bottom: 1px solid #34343b; margin: 0 -11px 9px; padding: 0 11px; background: #1c1c20; }
+  .d-j .tabs span { padding: 6px 9px; font-size: 10px; font-weight: 600; color: #8f8f9a; border-bottom: 2px solid transparent; }
+  .d-j .tabs .on { color: #e4e4e7; border-bottom-color: #3b82f6; }
+  .d-j .res { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: #1c1c20; border: 1px solid #32323a; border-radius: 4px; padding: 5px 7px; margin-bottom: 9px; font: 10px ui-monospace, Consolas, monospace; color: #b9b9c4; }
+  .d-j .res b { color: #e4e4e7; font-weight: 600; }
+  .d-j .res em { color: #4ade80; font-style: normal; }
+  .d-j .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 8px; }
+  .d-j .field { display: block; }
+  .d-j .field > span { display: block; font-size: 9px; font-weight: 600; color: #9898a3; margin-bottom: 3px; }
+  .d-j .sel { display: flex; align-items: center; justify-content: space-between; height: 27px; padding: 0 6px 0 7px; background: #1c1c20; border: 1px solid #383840; border-radius: 4px; font-size: 10px; color: #e4e4e7; white-space: nowrap; overflow: hidden; }
+  .d-j .sel .i { width: 11px; height: 11px; color: #7f7f8a; flex: none; }
+  .d-j .section { border: 1px solid #32323a; border-radius: 5px; background: #1d1d21; padding: 2px 9px; margin-bottom: 8px; }
+  .d-j .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; }
+  .d-j .row + .row { border-top: 1px solid #2c2c33; }
+  .d-j .row b { display: block; font-size: 10.5px; font-weight: 600; color: #e4e4e7; }
+  .d-j .row small { display: block; font-size: 9px; color: #8b8b95; margin-top: 1px; }
+  .d-j .sw { flex: none; width: 27px; height: 15px; border-radius: 999px; background: #3a3a43; position: relative; }
+  .d-j .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%; background: #b2b2bc; }
+  .d-j .sw.on { background: #2d5fbf; }
+  .d-j .sw.on::after { left: auto; right: 2px; background: #fff; }
+  .d-j .range { display: flex; align-items: center; gap: 7px; padding: 0 0 7px; }
+  .d-j .track { flex: 1; height: 3px; border-radius: 2px; background: #3a3a43; position: relative; }
+  .d-j .track i { position: absolute; inset: 0 auto 0 0; width: 60%; background: #3b82f6; }
+  .d-j .track::after { content: ""; position: absolute; left: 60%; top: 50%; width: 9px; height: 9px; border-radius: 50%; background: #dbeafe; transform: translate(-50%, -50%); border: 1px solid #2563eb; }
+  .d-j .numbox { width: 34px; height: 21px; border: 1px solid #3c3c45; border-radius: 3px; background: #18181b; display: grid; place-items: center; font: 10px ui-monospace, Consolas, monospace; color: #e4e4e7; }
+  .d-j .collapsed { display: flex; justify-content: space-between; align-items: center; padding: 7px 9px; border: 1px solid #32323a; border-radius: 4px; margin-bottom: 8px; color: #b4b4be; font-size: 10px; font-weight: 600; background: #1d1d21; }
+  .d-j .collapsed .i { width: 12px; height: 12px; color: #82828d; }
+  .d-j .statusbar { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 11px 0; border-top: 1px solid #2e2e35; margin-top: 2px; font-size: 9px; color: #8b8b95; }
+  .d-j .statusbar b { color: #4ade80; font-weight: 600; }
+  .d-j .statusbar .k { display: flex; gap: 7px; }
+  .d-j .statusbar kbd { font-size: 8px; border-color: #3d3d46; background: #232329; color: #b4b4be; }
+</style>
+<article class="concept" id="concept-j">
+  <div class="concept-meta">
+    <div class="num">J</div>
+    <div>
+      <h2>Studio Pro</h2>
+      <p>Compact dark desktop-app panel. Tabs, dense 2-column fields, blue accent and a status footer for power users.</p>
+    </div>
+    <div class="swatches">
+      <i style="background:#18181b"></i><i style="background:#202024"></i><i style="background:#3b82f6"></i><i style="background:#4ade80"></i>
+    </div>
+  </div>
+  <div class="mock d-j">
+    <div class="popup">
+      <div class="bar">
+        <span class="mark"><svg class="i"><use href="#i-bolt"/></svg></span>
+        <div>
+          <div class="name">FSRCNNX</div>
+          <div class="ver">Video Upscaler · v0.49.0</div>
+        </div>
+        <div class="badges">
+          <span class="badge">WebGPU</span>
+          <span class="badge on">● ON</span>
+        </div>
+      </div>
+
+      <div class="work">
+        <div class="seg"><span>Off</span><span>Passthrough</span><span class="on">Upscale</span></div>
+
+        <div class="tabs"><span class="on">Video</span><span>Motion</span><span>Output</span><span>Advanced</span></div>
+
+        <div class="res"><span><b>1920×1080</b> → <b>3840×2160</b></span><em>60 → 120 fps</em></div>
+
+        <div class="grid2">
+          <label class="field"><span>Engine</span><div class="sel">FSRCNNX standard <svg class="i"><use href="#i-chev"/></svg></div></label>
+          <label class="field"><span>When to upscale</span><div class="sel">Below display <svg class="i"><use href="#i-chev"/></svg></div></label>
+        </div>
+
+        <div class="section">
+          <div class="row">
+            <div><b>SSimDownscaler</b><small>Sharp downscale to display</small></div>
+            <span class="sw on"></span>
+          </div>
+          <div class="row" style="padding-bottom:2px">
+            <div><b>Adaptive sharpen</b><small>Detail enhancement</small></div>
+            <span class="sw on"></span>
+          </div>
+          <div class="range"><span class="track"><i></i></span><span class="numbox">1.2</span></div>
+        </div>
+
+        <div class="section">
+          <div class="row" style="border-top:0">
+            <div><b>Frame interpolation</b><small>RIFE 4.26 · 60 → 120 fps</small></div>
+            <span class="sw"></span>
+          </div>
+        </div>
+
+        <div class="collapsed">Advanced &amp; site-specific options <svg class="i"><use href="#i-chev"/></svg></div>
+      </div>
+
+      <div class="statusbar">
+        <span><b>WebGPU Ready</b> · 12,480 frames</span>
+        <span class="k"><kbd>Alt+Shift+U</kbd><kbd>Alt+Shift+S</kbd></span>
+      </div>
+    </div>
+  </div>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# Preserve exact bytes for every checked-in file. Bundled WGSL shaders, pass
+# manifests, ONNX models and ONNX Runtime files are hash-pinned in
+# docs/compliance/MODEL_PROVENANCE.md, so Git must never rewrite line endings.
+* -text
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.wasm binary
+*.onnx binary
+*.rgb16le binary
